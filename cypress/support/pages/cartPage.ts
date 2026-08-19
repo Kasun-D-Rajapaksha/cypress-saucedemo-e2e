@@ -3,10 +3,6 @@ class CartPage {
     return cy.get('[data-test="inventory-item-name"]')
   }
 
-  cartItems() {
-    return cy.get('.cart_item')
-  }
-
   checkoutButton() {
     return cy.get('[data-test="checkout"]')
   }
@@ -15,7 +11,7 @@ class CartPage {
     return cy.get('[data-test="continue-shopping"]')
   }
 
-  removeButton(productId) {
+  removeButton(productId: string) {
     return cy.get(`[data-test="remove-${productId}"]`)
   }
 
@@ -23,7 +19,7 @@ class CartPage {
     return cy.get('[data-test="title"]')
   }
 
-  removeProduct(productId) {
+  removeProduct(productId: string) {
     this.removeButton(productId).click()
   }
 

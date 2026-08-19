@@ -1,11 +1,11 @@
-const { defineConfig } = require('cypress')
-const fs = require('fs')
+import { defineConfig } from 'cypress'
+import fs from 'fs'
 
-module.exports = defineConfig({
+export default defineConfig({
   reporter: 'cypress-mochawesome-reporter',
   reporterOptions: {
     charts: true,
-    reportPageTitle: 'Sauce Demo Cypress Report',
+    reportPageTitle: 'Cypress Portfolio Report',
     embeddedScreenshots: true,
     inlineAssets: true,
     saveAllAttempts: false,
@@ -20,17 +20,22 @@ module.exports = defineConfig({
   viewportWidth: 1280,
   viewportHeight: 720,
   defaultCommandTimeout: 10000,
-  allowCypressEnv: false,
+  pageLoadTimeout: 60000,
   e2e: {
     baseUrl: 'https://www.saucedemo.com',
-    specPattern: 'cypress/e2e/**/*.cy.js',
-    supportFile: 'cypress/support/e2e.js',
+    specPattern: 'cypress/e2e/**/*.cy.ts',
+    supportFile: 'cypress/support/e2e.ts',
     testIsolation: true,
+    env: {
+      grepFilterSpecs: true,
+      grepOmitFiltered: true,
+    },
     setupNodeEvents(on, config) {
+      require('@cypress/grep/src/plugin')(config)
       require('cypress-mochawesome-reporter/plugin')(on)
 
       on('after:spec', (_spec, results) => {
-        if (!results || !results.video) {
+        if (!results?.video) {
           return
         }
 

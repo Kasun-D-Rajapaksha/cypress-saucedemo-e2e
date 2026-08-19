@@ -1,103 +1,84 @@
-# Cypress E2E Framework — Sauce Demo
+# Cypress TypeScript Framework — UI, API, and Hybrid
 
-Portfolio Cypress project for [Sauce Demo](https://www.saucedemo.com/) (Swag Labs). The suite is small on purpose: independent specs, a light Page Object Model, cached login via `cy.session`, HTML reports, and GitHub Actions.
-
-This repository is meant to show **how the framework is built**, not to clone every possible click path on a practice shop.
+Portfolio Cypress project. [Sauce Demo](https://www.saucedemo.com/) has no backend, so UI coverage stays there. REST, schema, auth, cart CRUD, UI+API hybrid, and `cy.intercept` run against [Practice Software Testing / Toolshop](https://practicesoftwaretesting.com/) and its [public API](https://api.practicesoftwaretesting.com/api/documentation).
 
 [![Cypress Tests](https://github.com/Kasun-D-Rajapaksha/cypress-saucedemo-e2e/actions/workflows/cypress.yml/badge.svg)](https://github.com/Kasun-D-Rajapaksha/cypress-saucedemo-e2e/actions/workflows/cypress.yml)
 
-## Application under test
-
-| | |
-| --- | --- |
-| App | [Sauce Demo](https://www.saucedemo.com/) |
-| Why this site | Built for testers, stable `data-test` selectors, realistic shop flow (login, catalog, cart, checkout) |
-| Why not Amazon / Netflix | Those sites forbid this kind of traffic, change constantly, and make a public repo look unprofessional when CI goes red |
-
-Demo credentials live in [`cypress/fixtures/users.json`](cypress/fixtures/users.json). They are published on the Sauce Demo login page (`secret_sauce`).
-
 ## What this repo demonstrates
 
-- Independent tests — any spec can run alone
-- `cy.session` so login is exercised in auth specs and reused everywhere else
-- Light Page Object Model (selectors and actions only; assertions stay in specs)
-- Fixtures for users, products, and checkout data
-- No hardcoded `cy.wait(ms)`
-- Smoke vs feature split
-- Mochawesome HTML report
-- GitHub Actions with screenshots, videos, and the report uploaded as artifacts
+- TypeScript Cypress config, specs, and page objects
+- Independent UI tests with `cy.session`
+- Light Page Object Model (`data-test` selectors, assertions stay in specs)
+- REST API tests: status, pagination, schema, auth token, negatives, cart CRUD
+- Hybrid tests: API data asserted in the UI; API register then UI login
+- `cy.intercept` to wait on XHR and to stub an empty catalog
+- `@cypress/grep` tags: pull requests run `@smoke`, pushes to `main` run the full suite
+- Mochawesome HTML report and GitHub Actions artifacts
+
+## Applications under test
+
+| Layer | App | Why |
+| --- | --- | --- |
+| UI | [Sauce Demo](https://www.saucedemo.com/) | Shop flow with stable `data-test` attributes |
+| API + hybrid | [Toolshop](https://practicesoftwaretesting.com/) | Public REST API plus a UI that consumes it |
+
+Do not point this suite at Amazon, Netflix, or an employer production site.
+
+Published demo credentials live in [`cypress/fixtures/users.json`](cypress/fixtures/users.json) and [`cypress/fixtures/toolshop.json`](cypress/fixtures/toolshop.json).
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-  specs["Specs in cypress/e2e"]
+  specs["Specs"]
   pages["Page objects"]
-  commands["Custom commands"]
-  fixtures["Fixtures"]
-  cypress["Cypress runner"]
-  aut["Sauce Demo"]
+  apiClient["Toolshop API client"]
+  commands["cy.loginAs"]
+  intercepts["cy.intercept"]
+  runner["Cypress"]
+  sauce["Sauce Demo UI"]
+  toolshopUi["Toolshop UI"]
+  toolshopApi["Toolshop API"]
 
   specs --> pages
+  specs --> apiClient
   specs --> commands
-  specs --> fixtures
-  commands --> pages
-  commands --> fixtures
-  pages --> cypress
-  commands --> cypress
-  cypress --> aut
+  specs --> intercepts
+  pages --> runner
+  commands --> runner
+  apiClient --> runner
+  intercepts --> runner
+  runner --> sauce
+  runner --> toolshopUi
+  runner --> toolshopApi
 ```
-
-| Layer | Role |
-| --- | --- |
-| Specs | User-facing scenarios and assertions |
-| Page objects | `data-test` selectors and UI actions |
-| `cy.loginAs` | Cross-cutting setup only (session-cached login) |
-| Fixtures | Test data kept out of specs |
 
 ## Project structure
 
 ```
 cypress/
   e2e/
-    smoke/purchase-flow.cy.js
-    auth/login.cy.js
-    inventory/inventory.cy.js
-    cart/cart.cy.js
-    checkout/checkout.cy.js
+    auth/ inventory/ cart/ checkout/ smoke/   Sauce Demo UI
+    api/                                       Toolshop REST
+    hybrid/                                    UI+API and intercepts
   fixtures/
   support/
-    commands.js
+    api/toolshopClient.ts
     pages/
-cypress.config.js
-.github/workflows/cypress.yml
+    commands.ts
+cypress.config.ts
 ```
 
 ## Coverage
 
 | Area | What is covered |
 | --- | --- |
-| Auth | Valid login, bad password, empty username, empty password, locked-out user |
-| Inventory | Six products listed; sort by name and price; cart badge; product details |
-| Cart | Item appears after add; remove; Continue Shopping |
-| Checkout | Happy path to "Thank you"; first name / last name / postal code required |
-| Smoke | Login → add two items → checkout → confirmation |
-
-`problem_user`, `visual_user`, and `performance_glitch_user` are skipped in v1 so CI stays deterministic.
-
-## Design decisions
-
-- **`cy.session` for auth.** Login UI is tested in `auth/login.cy.js`. Other specs call `cy.loginAs('standard')` and reuse a cached session (`cacheAcrossSpecs: true`). After restore, tests open inventory through `history.replaceState` because Sauce Demo is a GitHub Pages SPA and a full reload of `/inventory.html` returns HTTP 404.
-- **Light POM, not a second framework.** Page objects click and type. They do not wrap `cy.get` in custom commands or hold `expect`.
-- **`data-test` selectors.** Sauce Demo already exposes them; tests do not use XPath or CSS classes for critical paths.
-- **Clean up before the test.** `testIsolation` plus a session snapshot taken with an empty cart. Tests do not depend on leftover cart state.
-- **Retries in CI only.** `runMode: 2`, `openMode: 0`.
-- **Video on failure only.** Successful spec videos are deleted in `after:spec`.
-
-## Prerequisites
-
-- Node.js 20 or later
-- npm 10 or later
+| Sauce Demo auth | Valid login, bad password, empty fields, locked-out user |
+| Sauce Demo shop | Sort, cart badge, details, add/remove, checkout validation and happy path |
+| Smoke UI | Login → two items → confirmation |
+| Toolshop API | `/status`, product list/detail/search, 404, login token, invalid login, `/users/me`, register, cart create/add/get/delete |
+| Hybrid | API product matches UI search; API register then UI sign-in |
+| Intercepts | Wait on Sauce Demo document; wait on products XHR; stub empty catalog |
 
 ## How to run
 
@@ -107,38 +88,34 @@ cd cypress-saucedemo-e2e
 npm install
 ```
 
-Interactive runner:
-
 ```bash
-npm run cy:open
-```
-
-Headless Chrome (same as CI):
-
-```bash
-npm run cy:run
-```
-
-Lint:
-
-```bash
+npm run typecheck
 npm run lint
+npm run cy:open
+npm run cy:smoke      # @smoke tags only
+npm run cy:run        # full suite
 ```
 
-Run a single spec:
-
-```bash
-npx cypress run --browser chrome --spec cypress/e2e/smoke/purchase-flow.cy.js
-```
-
-After a local headless run, open `cypress/reports/html/index.html`.
+After a headless run, open `cypress/reports/html/index.html`.
 
 ## CI
 
-Push and pull request to `main` run [`.github/workflows/cypress.yml`](.github/workflows/cypress.yml):
+| Event | Job |
+| --- | --- |
+| Pull request | `npm run cy:smoke` |
+| Push to `main` | `npm run cy:run` |
 
-- `cypress-io/github-action` on Chrome, Node 20
-- Screenshots, failure videos, and the Mochawesome report uploaded as artifacts
+Screenshots, failure videos, and the Mochawesome report upload as artifacts.
+
+## Design decisions
+
+- **Two apps on purpose.** Sauce Demo cannot show API or intercept-backed catalog calls because login and cart are client-side. Toolshop exists so those skills are real.
+- **Toolshop catalog uses HTTP QUERY.** Intercepts match `/products` by URL, not `GET`, because the UI issues OpenAPI 3.2 `QUERY` requests.
+- **`cy.session` for Sauce Demo auth.** Login UI is tested in `auth/login.cy.ts`. Other UI specs call `cy.loginAs('standard')`.
+- **API client, not a second POM.** `cy.request` goes through `toolshopClient.ts` so base URL, `failOnStatusCode: false`, and schema checks stay in one place.
+- **No hardcoded `cy.wait(ms)`.** UI tests wait on elements, URLs, or intercept aliases.
+- **Smoke vs regression.** `@smoke` tags plus `grepFilterSpecs` so CI does not boot unrelated spec files on pull requests.
+- **Retries in CI only.** `runMode: 2`, `openMode: 0`. Video kept on failure only.
 
 ## License
 

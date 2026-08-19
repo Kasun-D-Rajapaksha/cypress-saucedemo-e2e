@@ -7,7 +7,7 @@ describe('Login', () => {
     loginPage.visit()
   })
 
-  it('logs in as standard_user and lands on inventory', () => {
+  it('logs in as standard_user and lands on inventory', { tags: '@smoke' }, () => {
     loginPage.login(users.standard.username, users.standard.password)
 
     cy.url().should('include', '/inventory.html')
@@ -27,28 +27,19 @@ describe('Login', () => {
   it('requires a username', () => {
     loginPage.login('', users.standard.password)
 
-    loginPage
-      .errorMessage()
-      .should('be.visible')
-      .and('contain', 'Username is required')
+    loginPage.errorMessage().should('be.visible').and('contain', 'Username is required')
   })
 
   it('requires a password', () => {
     loginPage.login(users.standard.username, '')
 
-    loginPage
-      .errorMessage()
-      .should('be.visible')
-      .and('contain', 'Password is required')
+    loginPage.errorMessage().should('be.visible').and('contain', 'Password is required')
   })
 
   it('blocks locked_out_user from signing in', () => {
     loginPage.login(users.lockedOut.username, users.lockedOut.password)
 
     cy.url().should('not.include', '/inventory.html')
-    loginPage
-      .errorMessage()
-      .should('be.visible')
-      .and('contain', 'Sorry, this user has been locked out')
+    loginPage.errorMessage().should('be.visible').and('contain', 'Sorry, this user has been locked out')
   })
 })

@@ -23,7 +23,7 @@ class LoginPage {
    * Submit credentials. Skip typing when a value is empty so Cypress
    * does not fail on cy.type('') during negative tests.
    */
-  login(username, password) {
+  login(username: string, password: string) {
     if (username) {
       this.usernameInput().clear().type(username)
     }

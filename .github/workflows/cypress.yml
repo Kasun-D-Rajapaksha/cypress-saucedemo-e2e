@@ -7,7 +7,8 @@ on:
     branches: [main]
 
 jobs:
-  cypress:
+  smoke:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -19,10 +20,41 @@ jobs:
           node-version: '20'
           cache: npm
 
-      - name: Run Cypress
+      - name: Run smoke tests
         uses: cypress-io/github-action@v6
         with:
           browser: chrome
+          command: npm run cy:smoke
+
+      - name: Upload Cypress artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cypress-smoke-artifacts
+          path: |
+            cypress/screenshots
+            cypress/videos
+            cypress/reports
+          if-no-files-found: ignore
+
+  regression:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Run full suite
+        uses: cypress-io/github-action@v6
+        with:
+          browser: chrome
+          command: npm run cy:run
 
       - name: Upload Cypress artifacts
         uses: actions/upload-artifact@v4

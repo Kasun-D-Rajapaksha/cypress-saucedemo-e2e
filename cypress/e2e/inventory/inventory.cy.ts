@@ -1,9 +1,9 @@
 import { inventoryPage } from '../../support/pages/inventoryPage'
 import products from '../../fixtures/products.json'
 
-const toTexts = ($els) => [...$els].map((el) => el.innerText.trim())
+const toTexts = ($els: JQuery<HTMLElement>) => [...$els].map((el) => el.innerText.trim())
 
-const toPrices = ($els) =>
+const toPrices = ($els: JQuery<HTMLElement>) =>
   [...$els].map((el) => Number(el.innerText.replace('$', '')))
 
 describe('Inventory', () => {

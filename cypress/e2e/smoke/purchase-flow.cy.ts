@@ -4,7 +4,7 @@ import { checkoutPage } from '../../support/pages/checkoutPage'
 import products from '../../fixtures/products.json'
 import checkout from '../../fixtures/checkout.json'
 
-describe('Smoke', () => {
+describe('Smoke', { tags: '@smoke' }, () => {
   it('completes a two-item purchase from login to confirmation', () => {
     cy.loginAs('standard')
 

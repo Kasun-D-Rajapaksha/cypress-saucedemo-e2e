@@ -3,6 +3,8 @@
 import { loginPage } from './pages/loginPage'
 import users from '../fixtures/users.json'
 
+type SauceUserKey = keyof typeof users
+
 /**
  * Sauce Demo is a GitHub Pages SPA. A full reload of /inventory.html
  * returns HTTP 404. Load "/" (200) and point the router at inventory
@@ -21,7 +23,7 @@ function visitInventory() {
  * Log in through the UI once per user and cache the session.
  * Specs that exercise the login form itself should not use this command.
  */
-Cypress.Commands.add('loginAs', (userKey = 'standard') => {
+Cypress.Commands.add('loginAs', (userKey: SauceUserKey = 'standard') => {
   const user = users[userKey]
 
   if (!user) {

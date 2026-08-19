@@ -1,3 +1,9 @@
+type CheckoutInfo = {
+  firstName?: string
+  lastName?: string
+  postalCode?: string
+}
+
 class CheckoutPage {
   firstNameInput() {
     return cy.get('[data-test="firstName"]')
@@ -40,10 +46,10 @@ class CheckoutPage {
   }
 
   /**
-   * Fill checkout information. Omit a field by passing an empty string
-   * so required-field tests can submit a partial form.
+   * Fill checkout information. Omit a field so required-field tests
+   * can submit a partial form.
    */
-  fillInfo({ firstName = '', lastName = '', postalCode = '' } = {}) {
+  fillInfo({ firstName = '', lastName = '', postalCode = '' }: CheckoutInfo = {}) {
     if (firstName) {
       this.firstNameInput().clear().type(firstName)
     }

@@ -1,12 +1,15 @@
 {
   "name": "cypress-saucedemo-e2e",
-  "version": "1.0.0",
-  "description": "Cypress end-to-end tests for Sauce Demo (Swag Labs), structured as a portfolio-ready QA automation framework.",
+  "version": "1.1.0",
+  "description": "Cypress TypeScript framework covering Sauce Demo UI plus Toolshop API, hybrid UI+API, network intercepts, and smoke/regression CI.",
   "private": true,
   "scripts": {
     "cy:open": "cypress open",
     "cy:run": "cypress run --browser chrome",
-    "lint": "eslint cypress.config.js cypress"
+    "cy:smoke": "cypress run --browser chrome --env grepTags=@smoke",
+    "cy:regression": "cypress run --browser chrome",
+    "lint": "eslint cypress.config.ts cypress --ext .ts",
+    "typecheck": "tsc --noEmit"
   },
   "engines": {
     "node": ">=20"
@@ -14,16 +17,23 @@
   "keywords": [
     "cypress",
     "e2e",
+    "api",
     "qa",
     "automation",
+    "typescript",
     "sauce-demo"
   ],
   "author": "Kasun Rajapaksha",
   "license": "MIT",
   "devDependencies": {
+    "@cypress/grep": "4.1.0",
+    "@types/node": "24.3.0",
+    "@typescript-eslint/eslint-plugin": "8.40.0",
+    "@typescript-eslint/parser": "8.40.0",
     "cypress": "15.20.1",
     "cypress-mochawesome-reporter": "5.0.0",
     "eslint": "8.57.1",
-    "eslint-plugin-cypress": "3.6.0"
+    "eslint-plugin-cypress": "3.6.0",
+    "typescript": "5.9.2"
   }
 }

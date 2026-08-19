@@ -27,11 +27,11 @@ class InventoryPage {
     return cy.get('[data-test="shopping-cart-badge"]')
   }
 
-  addToCartButton(productId) {
+  addToCartButton(productId: string) {
     return cy.get(`[data-test="add-to-cart-${productId}"]`)
   }
 
-  removeButton(productId) {
+  removeButton(productId: string) {
     return cy.get(`[data-test="remove-${productId}"]`)
   }
 
@@ -43,15 +43,15 @@ class InventoryPage {
     return cy.get('[data-test="back-to-products"]')
   }
 
-  sortBy(option) {
+  sortBy(option: string) {
     this.sortDropdown().select(option)
   }
 
-  addProductById(productId) {
+  addProductById(productId: string) {
     this.addToCartButton(productId).click()
   }
 
-  openProductByName(name) {
+  openProductByName(name: string) {
     this.itemNames().contains(name).click()
   }
 
